@@ -55,6 +55,53 @@ class TestGenerateCoverLetter:
         assert "Test" in result
 
 
+class TestCmdCoverLetterOutputPath:
+    """The output filename slugged the company with a bare space replacement,
+    so a company containing "../" (possible: a pasted or imported offer) made
+    `cv cover-letter` write the .txt OUTSIDE the CV output directory."""
+
+    def test_path_traversal_company_stays_inside_output_dir(
+        self, tmp_applyr, tmp_db
+    ):
+        import json
+
+        from applyr.commands.core import cmd_add
+        from applyr.cv import cmd_cv_cover_letter
+
+        (tmp_applyr / "cv-master.md").write_text(
+            "# CV Master\n\n**Jane Doe**\n\njane@example.com\n\n+34 600 000 000\n"
+        )
+        cmd_add(json.dumps({
+            "title": "Dev",
+            "company": "../../../evil",
+            "tech_stack": "Python",
+        }))
+        cmd_cv_cover_letter(1)
+
+        output_dir = (tmp_applyr / "cv").resolve()
+        written = list(output_dir.glob("cover-letter-*.txt"))
+        assert len(written) == 1, "letter not written where expected"
+        # resolve() collapses "../" — the file must still be inside output_dir
+        assert output_dir in written[0].resolve().parents
+
+    def test_plain_company_uses_readable_slug(self, tmp_applyr, tmp_db):
+        import json
+
+        from applyr.commands.core import cmd_add
+        from applyr.cv import cmd_cv_cover_letter
+
+        (tmp_applyr / "cv-master.md").write_text(
+            "# CV Master\n\n**Jane Doe**\n\njane@example.com\n\n+34 600 000 000\n"
+        )
+        cmd_add(json.dumps({
+            "title": "Dev",
+            "company": "Acme Corp",
+            "tech_stack": "Python",
+        }))
+        cmd_cv_cover_letter(1)
+        assert (tmp_applyr / "cv" / "cover-letter-acme-corp.txt").exists()
+
+
 class TestCoverLetterNeverClaimsAbsentSkills:
     """The letter took the offer's first three technologies verbatim and wrote
     "my background in <them>" — with no reference to the candidate at all. On a
