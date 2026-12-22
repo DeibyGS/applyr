@@ -4,6 +4,24 @@ All notable changes to applyr will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.20.1] — 2026-12-22
+
+### Fixed
+
+- **`cv cover-letter` filename path traversal** — the output name slugged the
+  company with a bare space replacement, so a company containing `../`
+  (possible via a pasted or imported offer) escaped the CV output directory
+  and crashed with an unhandled `FileNotFoundError`. The filename now goes
+  through `make_slug()`, the same rule already used for CV and plan files
+  (ASCII alphanumerics and dashes only, 40-char cap, `None`-safe).
+
+### Changed
+
+- **Docs** — `AGENTS.md` no longer claims PyPI publishing "requires a
+  one-time trusted publisher" that doesn't exist yet: the trusted publisher
+  is registered and verified live (v1.19.0 and v1.20.0 published with no
+  manual step).
+
 ## [1.20.0] — 2026-10-06
 
 ### Added
