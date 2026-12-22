@@ -2298,8 +2298,10 @@ def cmd_cv_cover_letter(offer_id: int, as_json: bool = False) -> None:
     # Generate cover letter
     letter = generate_cover_letter(offer_data, cv_master)
 
-    # Save to file
-    company_slug = offer_data.get("company", "unknown").lower().replace(" ", "-")
+    # Save to file. make_slug, not a bare space replacement: "../" in the
+    # company (pasted/imported offer) would escape the output directory, and
+    # an unescaped filename crashed with FileNotFoundError instead of die().
+    company_slug = make_slug(offer_data.get("company"))
     output_path = get_output_dir() / f"cover-letter-{company_slug}.txt"
     output_path.write_text(letter)
 
