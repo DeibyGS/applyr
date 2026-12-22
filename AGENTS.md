@@ -154,10 +154,10 @@ python -m build           # Creates dist/*.whl and dist/*.tar.gz — also a loca
 
 Publishing is `.github/workflows/release.yml`: build → `twine check` → publish to PyPI
 via Trusted Publishing (OIDC), triggered by publishing a GitHub Release from a `vX.Y.Z`
-tag. No API token in the repo. `twine upload dist/*` still works as a manual fallback but
-needs a PyPI token that isn't stored here. Requires a one-time trusted publisher
-registered on pypi.org (project owner, not automated) — see `.claude/CLAUDE.md`
-Versioning section for the exact values.
+tag. No API token in the repo. The trusted publisher IS already registered on pypi.org
+(owner `DeibyGS`, repo `applyr`, workflow `release.yml`, environment `pypi`) — verified
+live: v1.19.0 and v1.20.0 published with no manual step. `twine upload dist/*` still
+works as a manual fallback but needs a PyPI token that isn't stored here.
 
 **Release flow — use the dedicated command, not the generic git flow.** In Claude Code,
 run `/git-applyr release` (project-scoped command, `.claude/commands/git-applyr.md`) for
